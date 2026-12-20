@@ -46,13 +46,19 @@ btn.addEventListener("click", function () {
       currentTaskspan = taskText;
       taskEdit.value = taskText.innerText;
     };
+    //cancle edit popup
+    cancelBtn.addEventListener("click", function () {
+      popup.style.display = "none";
+      overlay.style.display = "none";
+    });
     //update task
-    // updateBtn.addEventListener("click", function () {
-    //   if (currentTaskspan) {
-    //     taskText.innerText = taskEdit.value;
-    //   }
-    //   popup.style.display = "none";
-    // });
+    updateBtn.addEventListener("click", function () {
+      if (currentTaskspan) {
+        currentTaskspan.innerText = taskEdit.value;
+      }
+      popup.style.display = "none";
+      overlay.style.display = "none";
+    });
 
     let checkbox = document.createElement("input");
     checkbox.classList.add("checkbox");
@@ -177,8 +183,8 @@ savedTask.forEach(function (task) {
     currentTaskspan = taskText;
     taskEdit.value = taskText.innerText;
   };
-   
-   //cancle edit popup
+
+  //cancle edit popup
   cancelBtn.addEventListener("click", function () {
     popup.style.display = "none";
     overlay.style.display = "none";
@@ -191,12 +197,13 @@ savedTask.forEach(function (task) {
     popup.style.display = "none";
     overlay.style.display = "none";
   });
+  //chebox for all task
   let checkbox = document.createElement("input");
   checkbox.classList.add("checkbox");
   checkbox.type = "checkbox";
 
   //delete all task
-    delAll.addEventListener("click", function () {
+  delAll.addEventListener("click", function () {
     delpopup.style.display = "flex";
     overlay.style.display = "block";
   });
@@ -215,7 +222,7 @@ savedTask.forEach(function (task) {
   header.appendChild(editBtn);
   header.appendChild(delBtn);
 
-  body.appendChild(taskText);
+  body.appendChild(taskText);J
 
   li.appendChild(header);
   li.appendChild(body);
