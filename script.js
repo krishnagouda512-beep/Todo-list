@@ -1,231 +1,145 @@
-let btn = document.querySelector("#addtaskbtn");
-let ul = document.querySelector("ul");
-let input = document.querySelector("#textspace");
-let popup = document.querySelector("#popup");
-let taskEdit = document.querySelector("#task-edit");
-let updateBtn = document.querySelector("#update");
-let cancelBtn = document.querySelector("#cancel");
-let switchBtn = document.querySelector(".switch input"); //dark mode
-let delAll = document.querySelector("#remove");
-let delpopup = document.querySelector("#delpopup");
-let delpopupCancel = document.querySelector("#delcancel");
-let delAllTask = document.querySelector("#delupdate");
-let currentTaskspan = null;
-//Add tasks with date and time
-btn.addEventListener("click", function () {
-  if (input.value.trim() !== "") {
-    let li = document.createElement("li");
+const addTaskButton = document.querySelector("#addtaskbtn");
+const taskList = document.querySelector("ul");
+const taskInput = document.querySelector("#textspace");
+const editPopup = document.querySelector("#popup");
+const editInput = document.querySelector("#task-edit");
+const updateButton = document.querySelector("#update");
+const cancelButton = document.querySelector("#cancel");
+const themeSwitch = document.querySelector(".switch input");
+const deleteAllButton = document.querySelector("#remove");
+const deletePopup = document.querySelector("#delpopup");
+const cancelDeleteButton = document.querySelector("#delcancel");
+const confirmDeleteButton = document.querySelector("#delupdate");
+const overlay = document.querySelector("#overlay");
+const selectAllCheckbox = document.querySelector("#allchecked");
+const saveButton = document.querySelector("#save");
 
-    let header = document.createElement("div");
-    header.classList.add("header");
+let taskBeingEdited = null;
 
-    let body = document.createElement("div");
-    body.classList.add("text-body");
+function createTask(task, date) {
+  const item = document.createElement("li");
+  const header = document.createElement("div");
+  const body = document.createElement("div");
+  const dateLabel = document.createElement("p");
+  const taskText = document.createElement("span");
+  const checkbox = document.createElement("input");
+  const editButton = document.createElement("button");
+  const deleteButton = document.createElement("button");
 
-    let date = new Date(); //Creat resent dates
-    let taskdate = document.createElement("p");
-    taskdate.innerText = date.toLocaleDateString();
-
-    let taskText = document.createElement("span");
-    taskText.classList.add("task"); //user task input value
-    taskText.innerText = input.value;
-    //remove only this task
-    let delBtn = document.createElement("button");
-    delBtn.innerText = "❌";
-    delBtn.title = "delete";
-    delBtn.onclick = function () {
-      li.remove();
-    };
-    //edit task
-    let editBtn = document.createElement("button");
-    editBtn.classList.add("edit");
-    editBtn.innerText = "✏️";
-    editBtn.onclick = function () {
-      popup.style.display = "flex";
-      overlay.style.display = "block";
-      currentTaskspan = taskText;
-      taskEdit.value = taskText.innerText;
-    };
-    //cancle edit popup
-    cancelBtn.addEventListener("click", function () {
-      popup.style.display = "none";
-      overlay.style.display = "none";
-    });
-    //update task
-    updateBtn.addEventListener("click", function () {
-      if (currentTaskspan) {
-        currentTaskspan.innerText = taskEdit.value;
-      }
-      popup.style.display = "none";
-      overlay.style.display = "none";
-    });
-
-    let checkbox = document.createElement("input");
-    checkbox.classList.add("checkbox");
-    checkbox.type = "checkbox";
-
-    //child element
-    header.appendChild(checkbox);
-    header.appendChild(taskdate);
-    header.appendChild(editBtn);
-    header.appendChild(delBtn);
-
-    body.appendChild(taskText);
-
-    li.appendChild(header);
-    li.appendChild(body);
-
-    ul.appendChild(li);
-    input.value = "";
-  }
-});
-//delete all task
-delAll.addEventListener("click", function () {
-  delpopup.style.display = "flex";
-  overlay.style.display = "block";
-});
-delAllTask.addEventListener("click", function () {
-  ul.innerHTML = "";
-  delpopup.style.display = "none";
-  overlay.style.display = "none";
-});
-delpopupCancel.addEventListener("click", function () {
-  delpopup.style.display = "none";
-  overlay.style.display = "none";
-});
-
-switchBtn.onchange = function () {
-  if (switchBtn.checked) {
-    document.body.style.backgroundColor = "#5d6364";
-    document.querySelector("#outer").style.backgroundColor = "#333E40";
-    document.querySelector(".inner").style.backgroundColor = "#333E40";
-    localStorage.setItem("theme", "dark");
-  } else {
-    document.body.style.backgroundColor = "white";
-    document.querySelector("#outer").style.backgroundColor = "ghostwhite";
-    document.querySelector(".inner").style.backgroundColor = "white";
-    localStorage.setItem("theme", "light");
-  }
-};
-let theme = localStorage.getItem("theme");
-if (theme === "dark") {
-  switchBtn.checked = true;
-  document.body.style.backgroundColor = "#5d6364";
-  document.querySelector("#outer").style.backgroundColor = "#333E40";
-  document.querySelector(".inner").style.backgroundColor = "#333E40";
-  localStorage.setItem("theme", "dark");
-} else {
-  switchBtn.checked = false;
-  document.body.style.backgroundColor = "white";
-  document.querySelector("#outer").style.backgroundColor = "ghostwhite";
-  document.querySelector(".inner").style.backgroundColor = "white";
-  localStorage.setItem("theme", "light");
-}
-
-let allchecked = document.querySelector("#allchecked");
-
-allchecked.addEventListener("change", function () {
-  let checkbox = document.querySelectorAll(".checkbox");
-
-  checkbox.forEach(function (box) {
-    box.checked = allchecked.checked;
-  });
-});
-
-//task saved in local storage
-let savebtn = document.querySelector("#save");
-
-savebtn.addEventListener("click", function () {
-  let checkBoxes = document.querySelectorAll(".checkbox:checked");
-  let saveTask = [];
-  checkBoxes.forEach(function (box) {
-    let li = box.closest("li");
-    let task = li.querySelector(".task").innerText;
-    let taskdate = li.querySelector("p").innerText;
-    saveTask.push({ task, date: taskdate });
-  });
-  // console.log("saveTask");
-  localStorage.setItem("saveTask", JSON.stringify(saveTask));
-});
-let savedTask = JSON.parse(localStorage.getItem("saveTask")) || [];
-
-// console.log(savedTask);
-savedTask.forEach(function (task) {
-  let li = document.createElement("li");
-
-  let header = document.createElement("div");
   header.classList.add("header");
-
-  let body = document.createElement("div");
   body.classList.add("text-body");
-
-  // let date = new Date(); //Creat resent dates
-  let taskdate = document.createElement("p");
-  taskdate.innerText = task.date;
-
-  let taskText = document.createElement("span");
   taskText.classList.add("task");
-  taskText.innerText = task.task;
-  //remove individual task
-  let delBtn = document.createElement("button");
-  delBtn.innerText = "❌";
-  delBtn.onclick = function () {
-    li.remove();
-  };
-
-  let editBtn = document.createElement("button");
-  editBtn.classList.add("edit");
-  editBtn.innerText = "✏️";
-
-  editBtn.onclick = function () {
-    popup.style.display = "flex";
-    overlay.style.display = "block";
-    currentTaskspan = taskText;
-    taskEdit.value = taskText.innerText;
-  };
-
-  //cancle edit popup
-  cancelBtn.addEventListener("click", function () {
-    popup.style.display = "none";
-    overlay.style.display = "none";
-  });
-  //update task
-  updateBtn.addEventListener("click", function () {
-    if (currentTaskspan) {
-      currentTaskspan.innerText = taskEdit.value;
-    }
-    popup.style.display = "none";
-    overlay.style.display = "none";
-  });
-  //chebox for all task
-  let checkbox = document.createElement("input");
+  taskText.innerText = task;
+  dateLabel.innerText = date;
   checkbox.classList.add("checkbox");
   checkbox.type = "checkbox";
 
-  //delete all task
-  delAll.addEventListener("click", function () {
-    delpopup.style.display = "flex";
+  editButton.classList.add("edit");
+  editButton.innerText = "✏️";
+  editButton.title = "Edit";
+  editButton.addEventListener("click", function () {
+    taskBeingEdited = taskText;
+    editInput.value = taskText.innerText;
+    editPopup.style.display = "flex";
     overlay.style.display = "block";
-  });
-  delAllTask.addEventListener("click", function () {
-    li.remove();
-    delpopup.style.display = "none";
-    overlay.style.display = "none";
-  });
-  delpopupCancel.addEventListener("click", function () {
-    delpopup.style.display = "none";
-    overlay.style.display = "none";
+    editInput.focus();
   });
 
-  header.appendChild(checkbox);
-  header.appendChild(taskdate);
-  header.appendChild(editBtn);
-  header.appendChild(delBtn);
+  deleteButton.innerText = "❌";
+  deleteButton.title = "Delete";
+  deleteButton.addEventListener("click", function () {
+    item.remove();
+    selectAllCheckbox.checked = false;
+  });
 
-  body.appendChild(taskText);J
+  header.append(checkbox, dateLabel, editButton, deleteButton);
+  body.appendChild(taskText);
+  item.append(header, body);
+  taskList.appendChild(item);
+}
 
-  li.appendChild(header);
-  li.appendChild(body);
+function closePopups() {
+  editPopup.style.display = "none";
+  deletePopup.style.display = "none";
+  overlay.style.display = "none";
+}
 
-  ul.appendChild(li);
+function applyTheme(isDark) {
+  document.body.style.backgroundColor = isDark ? "#5d6364" : "white";
+  document.querySelector("#outer").style.backgroundColor = isDark
+    ? "#333E40"
+    : "ghostwhite";
+  document.querySelector(".inner").style.backgroundColor = isDark
+    ? "#333E40"
+    : "white";
+  localStorage.setItem("theme", isDark ? "dark" : "light");
+}
+
+addTaskButton.addEventListener("click", function () {
+  const task = taskInput.value.trim();
+  if (!task) return;
+
+  createTask(task, new Date().toLocaleDateString());
+  taskInput.value = "";
+});
+
+taskInput.addEventListener("keydown", function (event) {
+  if (event.key === "Enter") addTaskButton.click();
+});
+
+updateButton.addEventListener("click", function () {
+  if (taskBeingEdited) {
+    taskBeingEdited.innerText = editInput.value.trim();
+  }
+  taskBeingEdited = null;
+  closePopups();
+});
+
+cancelButton.addEventListener("click", function () {
+  taskBeingEdited = null;
+  closePopups();
+});
+
+deleteAllButton.addEventListener("click", function () {
+  deletePopup.style.display = "flex";
+  overlay.style.display = "block";
+});
+
+confirmDeleteButton.addEventListener("click", function () {
+  taskList.replaceChildren();
+  selectAllCheckbox.checked = false;
+  closePopups();
+});
+
+cancelDeleteButton.addEventListener("click", closePopups);
+
+themeSwitch.addEventListener("change", function () {
+  applyTheme(themeSwitch.checked);
+});
+
+themeSwitch.checked = localStorage.getItem("theme") === "dark";
+applyTheme(themeSwitch.checked);
+
+selectAllCheckbox.addEventListener("change", function () {
+  taskList.querySelectorAll(".checkbox").forEach(function (checkbox) {
+    checkbox.checked = selectAllCheckbox.checked;
+  });
+});
+
+saveButton.addEventListener("click", function () {
+  const savedTasks = [...taskList.querySelectorAll(".checkbox:checked")].map(
+    function (checkbox) {
+      const item = checkbox.closest("li");
+      return {
+        task: item.querySelector(".task").innerText,
+        date: item.querySelector("p").innerText,
+      };
+    },
+  );
+  localStorage.setItem("saveTask", JSON.stringify(savedTasks));
+});
+
+const savedTasks = JSON.parse(localStorage.getItem("saveTask") || "[]");
+savedTasks.forEach(function (task) {
+  createTask(task.task, task.date);
 });
